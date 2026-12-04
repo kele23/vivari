@@ -219,3 +219,33 @@ message-delivery race): 3/3 standalone re-runs, the pre-realign tree and both fu
 re-runs are green on it — a timing flake, not a regression. Pre-rebase state kept
 local-only as `backup/facilis-main-2026-11-21` (`d2a8d52`).
 
+Realigned onto `upstream/master` (`3e86653`, tagged `v1.3.11`) on 2026-12-04: six
+releases since v1.3.5 (v1.3.6 through v1.3.11, 34 commits). The run is mostly the preview
+SW plus the networking underneath it — a frame inside a preview can now use the ws/SSE
+tunnel, root-path navigations stay in the preview, the kernel's host mapping survives an SW
+restart, and a request from a window with no kernel is routed to the kernel's window — and
+alongside it: one server per address family on a port, `http.Server.close()` that closes
+its connections, a fresh connection kept active, OPFS reapplying the manifest's `mode` on
+restore, and Nuxt 4 graduated as a shipped template. Twenty-two fork commits replayed,
+nothing dropped. Four conflicts, three of them unions:
+`scripts/run-spikes.mjs` twice (upstream's `nuxt` entry beside the fork's
+`debugger-ssr`, and upstream's `opfs-mode` beside the fork's `opfs-mirror-lane`) and
+`roadmap.md`, where upstream's release sections append exactly where the mirror-lane
+paragraph does — both kept, the lane paragraph last. `opfs-persistence.js` was the one
+semantic merge: upstream added the mode re-application inline in `restore()`, while the
+fork had already extracted that replay loop into `materialize()` (shared with
+`hydrate()`), so the fix was grafted into `materialize()` and both callers get it — the
+range-diff shows 18 of 22 commits byte-identical, the four that differ being the reused
+entries above. Gates on the final tree: `spike-esm`, `spike-bun-offline`,
+`spike-ci-tiers`, `spike-debugger` and `spike-debugger-ssr-seam` PASS,
+`npm run verify` PASS, `spike-debugger-ssr` (net, in-VM acceptance) PASS, offline tier
+77/80 with the two expected host failures (`python-offline` needs the host pip;
+`clean-checkout` re-runs it on a tracked-only tree) plus `terminal-tty`, which is a race
+in that spike, not a regression: it waits on "GOT " and then samples whether the parent has
+already exited, so it flakes on timing — measured 1/3 green here and 0/3 on a clean
+`3e86653` worktree, which is what attributes it. Pre-rebase state kept local-only as
+`backup/facilis-main-2026-12-04` (`2160644`). Downstream: the IDE keeps its own
+`sw.js`, so the six preview-SW fixes in this window join the `X-Frame-Options` one
+already reported in facilis-dev/facilis#142 — that issue needs a follow-up rather than a
+second report.
+
