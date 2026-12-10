@@ -717,7 +717,8 @@ export class KernelBridge {
    * request once the project is actually opened. `deferCacheFiles`
    * (BootOptions.deferCacheFiles) leaves package-manager cache bodies there too: the
    * FS worker replays one the first time a syscall reads it, so no explicit hydrate
-   * call is needed for them.
+   * call is needed for them. `mirrorLane` (BootOptions.mirrorLane) moves the mirror's
+   * file bodies to a dedicated journal worker, off the FS worker's thread.
    */
   boot(
     compress = true,
@@ -729,6 +730,7 @@ export class KernelBridge {
       localhostSubdomains?: "vm" | "host";
       deferRestoreRoots?: readonly string[];
       deferCacheFiles?: boolean;
+      mirrorLane?: boolean;
     } = {},
   ) {
     this.worker.postMessage({
@@ -741,6 +743,7 @@ export class KernelBridge {
       localhostSubdomains: extra.localhostSubdomains,
       deferRestoreRoots: extra.deferRestoreRoots?.length ? [...extra.deferRestoreRoots] : undefined,
       deferCacheFiles: extra.deferCacheFiles || undefined,
+      mirrorLane: extra.mirrorLane || undefined,
     });
   }
 
